@@ -606,6 +606,11 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 					localize('workbench.activityBar.iconClickBehavior.focus', "Focus the Primary Side Bar if the clicked item is already visible.")
 				]
 			},
+			'workbench.activityBar.hoverTrigger': {
+				'type': 'boolean',
+				'default': false,
+				'description': localize('workbench.activityBar.hoverTrigger', "Controls whether hovering over the Activity Bar opens the Primary Side Bar.")
+			},
 			'workbench.view.alwaysShowHeaderActions': {
 				'type': 'boolean',
 				'default': false,
