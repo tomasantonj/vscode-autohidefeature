@@ -153,11 +153,9 @@ export class ActivitybarPart extends Part {
 		}));
 
 		// Listen to clicks in the editor part to close the side bar if it was opened by hover
+		// Use capture phase on the window to ensure we catch the event before the editor potentially swallows it
 		const targetWindow = getWindow(this.element);
-		const editorPartContainer = this.layoutService.getContainer(targetWindow, Parts.EDITOR_PART);
-		if (editorPartContainer) {
-			this._register(addDisposableListener(editorPartContainer, EventType.MOUSE_DOWN, () => this.onEditorClick()));
-		}
+		this._register(addDisposableListener(targetWindow, EventType.MOUSE_DOWN, (e: MouseEvent) => this.onEditorClick(e), true));
 
 		if (this.layoutService.isVisible(Parts.ACTIVITYBAR_PART)) {
 			this.show();
@@ -166,8 +164,15 @@ export class ActivitybarPart extends Part {
 		return this.content;
 	}
 
-	private onEditorClick(): void {
-		if (this._wasSideBarOpenedByHover && this.layoutService.isVisible(Parts.SIDEBAR_PART)) {
+	private onEditorClick(e: MouseEvent): void {
+		if (!this._wasSideBarOpenedByHover || !this.layoutService.isVisible(Parts.SIDEBAR_PART)) {
+			return;
+		}
+
+		const targetWindow = getWindow(this.element);
+		const editorPartContainer = this.layoutService.getContainer(targetWindow, Parts.EDITOR_PART);
+
+		if (editorPartContainer && isAncestor(e.target as Node, editorPartContainer)) {
 			this.layoutService.setPartHidden(true, Parts.SIDEBAR_PART);
 		}
 	}
